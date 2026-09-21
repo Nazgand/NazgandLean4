@@ -10,7 +10,8 @@ import NazgandLean4.Miscellaneous
 import NazgandLean4.NonPowers
 import NazgandLean4.PolynomialVandermondeFingerprint
 import NazgandLean4.Prop
-import NazgandLean4.RootOfUnityExponentialSum
+import NazgandLean4.RootOfUnityExponentialSum.ArgumentSumRule
+import NazgandLean4.RootOfUnityExponentialSum.Basic
 import NazgandLean4.SetsOfQuaternions
 import NazgandLean4.SymmetricSpirographs
 import NazgandLean4.WellOrderingPrinciple

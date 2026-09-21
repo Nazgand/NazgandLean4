@@ -90,10 +90,8 @@ theorem RuesDiffHasDeriv (n : ℕ+) (m : ℤ) (z : ℂ) :
     · rename_i h_k0
       have h0 : (k : ℂ) ≠ 0 := by norm_cast
       convert (hasDerivAt_pow k w).div_const (Nat.factorial k : ℂ) using 1
-      · rfl
-      · rfl
-      · rw [← Nat.mul_factorial_pred h_k0, Nat.cast_mul]
-        field_simp [Nat.factorial_ne_zero, h0]
+      rw [← Nat.mul_factorial_pred h_k0, Nat.cast_mul]
+      field_simp [Nat.factorial_ne_zero, h0]
     · exact hasDerivAt_const w (0 : ℂ)
   have h_bound : ∀ k w, w ∈ Metric.ball z 1 → ‖f' k w‖ ≤ u k := by
     intros k w hw
@@ -115,8 +113,6 @@ theorem RuesDiffHasDeriv (n : ℕ+) (m : ℤ) (z : ℂ) :
     (convex_ball z 1).isPreconnected
     h_deriv h_bound (Metric.mem_ball_self (by linarith)) h_f_z (Metric.mem_ball_self (by linarith))
   convert h_res using 1
-  · rfl
-  · rfl
   · rfl
   · rw [tsum_eq_zero_add']
     · dsimp only [RuesDiff, CharP.cast_eq_zero, zero_add, Int.cast_ofNat_Int, ↓dreduceIte,

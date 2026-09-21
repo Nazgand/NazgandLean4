@@ -96,7 +96,7 @@ axiom «WellFounded🌸∈» : WellFounded «🌸∈»
 
 theorem «¬🌸∈Self» («🪻» : «🌸») : ¬ «🌸∈» «🪻» «🪻» := by
   intro h0
-  have h1 := WellFounded.asymmetric «WellFounded🌸∈» «🪻» «🪻» h0
+  have h1 := @WellFounded.asymmetric «🌸» «🌸∈» «WellFounded🌸∈» «🪻» «🪻» h0
   simp only [h0, not_true_eq_false] at h1
 
 @[simp, grind =]

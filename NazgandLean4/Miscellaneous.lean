@@ -50,11 +50,11 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
   f = (λ (z : ℂ) ↦ (f 0) * ((f 0) ^ (k - 1) * z₀ * z).exp) := by
   let g : ℂ → ℂ := fun z => (f 0) * ((f 0) ^ (k - 1) * z₀ * z).exp
   have hg_diff : Differentiable ℂ g := by
-    dsimp [g]
+    dsimp only [g]
     fun_prop
   have hg_eq : deriv g = fun z => z₀ * (g (z / k)) ^ k := by
     funext z
-    dsimp [g]
+    dsimp only [g]
     rw [deriv_const_mul]
     · have h_inner : DifferentiableAt ℂ (fun z => (f 0) ^ (k - 1) * z₀ * z) z := by
         fun_prop
@@ -81,18 +81,21 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
       f (z / k) ^ (k - 1 - i) * g (z / k) ^ i
     have hD_diff : Differentiable ℂ D := h0.sub hg_diff
     have hH_diff : Differentiable ℂ H := by
-      dsimp [H]
+      dsimp only [H]
       fun_prop
-    have hD0 : D 0 = 0 := by simp [D, g]
+    have hD0 : D 0 = 0 := by simp only [Pi.sub_apply, mul_zero, Complex.exp_zero, mul_one, sub_self,
+      D, g]
     have DiffPowFactor (a b : ℂ) : ∀ n : ℕ,
         a ^ n - b ^ n = (a - b) * ∑ i ∈ Finset.range n, a ^ (n - 1 - i) * b ^ i := by
       intro n
       induction n with
-      | zero => simp
+      | zero => simp only [pow_zero, sub_self, Finset.range_zero, zero_tsub, one_mul,
+        Finset.sum_empty, mul_zero]
       | succ n ih =>
         rw [Finset.sum_range_succ]
         by_cases hn : n = 0
-        · subst n; simp
+        · subst n; simp only [zero_add, pow_one, Finset.range_zero, tsub_self, zero_tsub, pow_zero,
+          one_mul, Finset.sum_empty, mul_one]
         · rw [show n + 1 - 1 = n by omega, pow_succ, pow_succ]
           have hs : a * (∑ i ∈ Finset.range n, a ^ (n - 1 - i) * b ^ i) =
               ∑ i ∈ Finset.range n, a ^ (n - i) * b ^ i := by
@@ -109,12 +112,12 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
             _ = (a - b) * (∑ i ∈ Finset.range n, a ^ (n - i) * b ^ i +
                 a ^ (n - n) * b ^ n) := by
               rw [← hs]
-              simp
+              simp only [tsub_self, pow_zero, one_mul]
               ring
     have hD_eq : deriv D = fun z => z₀ * (D (z / k) * H z) := by
       funext z
       rw [deriv_sub (h0 z) (hg_diff z), congrFun hf z, congrFun hg_eq z]
-      dsimp [D, H]
+      dsimp only [Pi.sub_apply, D, H]
       calc
         z₀ * f (z / k) ^ k - z₀ * g (z / k) ^ k =
             z₀ * (f (z / k) ^ k - g (z / k) ^ k) := by ring
@@ -130,7 +133,7 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
       have hn0 : n ≠ 0 := by
         intro hn0
         subst n
-        have ho : analyticOrderAt D 0 = 0 := by simpa using hn.symm
+        have ho : analyticOrderAt D 0 = 0 := by simpa only [CharP.cast_eq_zero] using hn.symm
         exact ((hD_diff.analyticAt 0).analyticOrderAt_eq_zero.mp ho) hD0
       have hderiv : analyticOrderAt (deriv D) 0 = n - 1 := by
         apply analyticOrderAt_deriv_of_pos (hD_diff.analyticAt 0)
@@ -141,16 +144,17 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
       have hscale : analyticOrderAt (fun z : ℂ => D (z / k)) 0 = n := by
         let q : ℂ → ℂ := fun z => z / k
         change analyticOrderAt (D ∘ q) 0 = n
-        have hqa : AnalyticAt ℂ q 0 := by dsimp [q]; fun_prop
+        have hqa : AnalyticAt ℂ q 0 := by dsimp only [q]; fun_prop
         rw [AnalyticAt.analyticOrderAt_comp (hD_diff.analyticAt _) hqa]
         have hq : analyticOrderAt (fun z : ℂ => q z - q 0) 0 = 1 := by
           apply AnalyticAt.analyticOrderAt_eq_one_of_zero_deriv_ne_zero
           · fun_prop
-          · simp [q]
-          · simp [q, hk]
+          · simp only [zero_div, sub_self, q]
+          · simp only [zero_div, sub_zero, deriv_div_const, deriv_id'', one_div, ne_eq,
+            inv_eq_zero, hk, not_false_eq_true, q]
         simp only [q, zero_div] at hq ⊢
         rw [hn, hq]
-        simp
+        simp only [mul_one]
       have hR : analyticOrderAt (fun z : ℂ => z₀ * (D (z / k) * H z)) 0 =
           analyticOrderAt (fun _ : ℂ => z₀) 0 + (n + analyticOrderAt H 0) := by
         change analyticOrderAt ((fun _ : ℂ => z₀) * ((fun z : ℂ => D (z / k)) * H)) 0 = _
@@ -166,7 +170,7 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
         · have hc : analyticOrderAt (fun _ : ℂ => z₀) 0 = ⊤ :=
             analyticOrderAt_eq_top.mpr (Filter.Eventually.of_forall fun _ => hz)
           rw [hc]
-          simp
+          simp only [top_add, le_top]
         · have hc : analyticOrderAt (fun _ : ℂ => z₀) 0 = 0 :=
             analyticAt_const.analyticOrderAt_eq_zero.mpr hz
           rw [hc]
@@ -176,7 +180,7 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
       omega
     funext z
     have := congrFun hD z
-    simpa [D, g] using sub_eq_zero.mp this
+    simpa only using sub_eq_zero.mp this
   · intro h
     change f = g at h
     rw [h]

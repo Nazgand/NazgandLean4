@@ -242,7 +242,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      have h_basis_rep : ∀ k, ∃ (b : Fin DE.Degree → ℂ), g₁ k = fun z => ∑ j, b j * g₀ j z := by
        intro k
        specialize g1_in_sol k
-       simp at g1_in_sol
+       simp only [Set.mem_ofPred_eq] at g1_in_sol
        exact g1_in_sol
      choose b hb using h_basis_rep
      let C := of (fun i j => b i j)
@@ -259,7 +259,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      have h_basis_rep : ∀ k, ∃ (b : Fin DE.Degree → ℂ), g₀ k = fun z => ∑ j, b j * g₁ j z := by
        intro k
        specialize g0_in_sol k
-       simp at g0_in_sol
+       simp only [Set.mem_ofPred_eq] at g0_in_sol
        exact g0_in_sol
      choose b hb using h_basis_rep
      let D := of (fun i j => b i j)
@@ -282,7 +282,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
       simp only [Matrix.sub_mul, Matrix.one_mul]
       rw [Matrix.mul_assoc, ← hD_eq z, ← hC_eq z]
       simp only [Fin.isValue, Matrix.sub_apply, sub_self, Pi.zero_apply]
-    have h_coeffs_zero := hg₁.2 row_vec 0 (by rw [h_lin_comb]; simp; exact Pi.zero_def)
+    have h_coeffs_zero := hg₁.2 row_vec 0 (by rw [h_lin_comb]; simp only [Pi.zero_apply, zero_mul, sum_const_zero]; rfl)
     have h_eq := congr_fun h_coeffs_zero j
     simp only [Matrix.sub_apply, Pi.zero_apply, row_vec] at h_eq
     exact eq_of_sub_eq_zero h_eq
@@ -298,7 +298,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
        simp only [Matrix.sub_mul, Matrix.one_mul]
        rw [Matrix.mul_assoc, ← hC_eq z, ← hD_eq z]
        simp only [Fin.isValue, Matrix.sub_apply, sub_self, Pi.zero_apply]
-     have h_coeffs_zero := hg₀.2 row_vec 0 (by rw [h_lin_comb]; simp; exact Pi.zero_def)
+     have h_coeffs_zero := hg₀.2 row_vec 0 (by rw [h_lin_comb]; simp only [Pi.zero_apply, zero_mul, sum_const_zero]; rfl)
      have h_eq := congr_fun h_coeffs_zero j
      simp only [Matrix.sub_apply, Pi.zero_apply, row_vec] at h_eq
      exact eq_of_sub_eq_zero h_eq

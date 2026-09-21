@@ -17,13 +17,14 @@ To use this project, follow the instructions at https://leanprover-community.git
 `ExistsUniqueArgumentSumRuleTensor` superseded `ExistsUniqueArgumentSumRuleMatrix`.
 - info: NazgandLean4/HomogeneousLinearDifferentialEquationsOfConstantCoefficients/ArgumentSumRule.lean:225:0: 'ExistsUniqueArgumentSumRuleMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-- info: NazgandLean4/HomogeneousLinearDifferentialEquationsOfConstantCoefficients/StandardBasis.lean:243:0: 'SolutionStandardBasisForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+- info: NazgandLean4/HomogeneousLinearDifferentialEquationsOfConstantCoefficients/StandardBasis.lean:244:0: 'SolutionStandardBasisForm' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 `ExistsUniqueArgumentSumRuleMatrix` superseded `RuesDiffArgumentSumRule`.
-- info: NazgandLean4/RootOfUnityExponentialSum.lean:677:0: 'RuesDiffArgumentSumRule' depends on axioms: [propext, choice, Quot.sound]
+- info: NazgandLean4/RootOfUnityExponentialSum/Basic.lean:673:0: 'RuesDiffArgumentSumRule' depends on axioms: [propext, choice, Quot.sound]
 
 # Useful Commands
 
 `lake update`
+`lake exe cache get`
 `lake exe mk_all`
 `lake build`

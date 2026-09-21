@@ -32,11 +32,7 @@ theorem SumOfDifferentiableIsDifferentiable {k : ℕ} (g : Fin k → ℂ → ℂ
     (hD : ∀ (m : Fin k), Differentiable ℂ (g m)) (c : Fin k → ℂ) :
     Differentiable ℂ (λ (z : ℂ) ↦ ∑ (m : Fin k), c m * g m z) := by
   convert Differentiable.sum (u := Finset.univ) (fun i _ => Differentiable.const_mul (hD i) (c i))
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · simp only [Finset.sum_apply]
+  simp only [Finset.sum_apply]
 
 theorem IteratedDerivSum {𝕜 : Type u} [NontriviallyNormedField 𝕜] {F : Type v}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] {ι : Type u_1}
@@ -232,9 +228,8 @@ theorem SummablePowerSeriesDeriv {c : ℕ → ℂ}
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, add_tsub_cancel_right, u]
     rw [h_eq]
     convert (SummablePowerSeriesDerivSummable hS R).norm with k
-    · rfl
-    · simp only [Complex.norm_div, Complex.norm_mul, norm_pow, Complex.norm_real,
-      Real.norm_of_nonneg (by dsimp only [R]; linarith : 0 ≤ R), RCLike.norm_natCast]
+    simp only [norm_div, norm_mul, norm_pow, Complex.norm_real,
+      Real.norm_of_nonneg (by dsimp only [R]; linarith : 0 ≤ R), norm_natCast]
   have h_deriv : ∀ k, ∀ w ∈ Metric.ball z 1, HasDerivAt (f k) (f' k w) w := by
     intros k w hw
     dsimp only [f, f']
@@ -246,9 +241,6 @@ theorem SummablePowerSeriesDeriv {c : ℕ → ℂ}
       have h := (hasDerivAt_pow (k + 1) w).const_mul (c (k + 1) / (k + 1).factorial)
       convert h using 1
       · ext y; ring
-      · rfl
-      · rw [Nat.factorial_succ, Nat.cast_mul]
-        field_simp [Nat.factorial_ne_zero, hk]
       · rw [Nat.factorial_succ, Nat.cast_mul]
         field_simp [Nat.factorial_ne_zero, hk]
         simp only [add_tsub_cancel_right]
@@ -293,8 +285,7 @@ theorem SummablePowerSeriesDifferentiable {f : ℂ → ℂ} {c : ℕ → ℂ}
     rw [h_eq]
     have hR_nonneg : 0 ≤ R := by dsimp only [R]; have := norm_nonneg z; linarith
     convert (SummablePowerSeriesDerivSummable hS R).norm with k
-    · rfl
-    · simp_rw [Complex.norm_div, Complex.norm_mul, norm_pow, Complex.norm_real,
+    simp_rw [Complex.norm_div, Complex.norm_mul, norm_pow, Complex.norm_real,
       RCLike.norm_natCast, Real.norm_of_nonneg hR_nonneg]
   have h_deriv : ∀ k, ∀ w ∈ Metric.ball z 1, HasDerivAt (f_term k) (f'_term k w) w := by
     intros k w hw
@@ -306,8 +297,6 @@ theorem SummablePowerSeriesDifferentiable {f : ℂ → ℂ} {c : ℕ → ℂ}
       have hk : (k + 1 : ℂ) ≠ 0 := by norm_cast
       have h := (hasDerivAt_pow (k + 1) w).const_mul (c (k + 1) / (k + 1).factorial)
       convert h using 1
-      · rfl
-      · rfl
       · ext y; ring
       · rw [Nat.factorial_succ, Nat.cast_mul]
         field_simp [Nat.factorial_ne_zero, hk]

@@ -32,7 +32,6 @@ theorem EqualSetsSoqtstn1₀AndSoqtstn1₁ : Soqtstn1₀ = Soqtstn1₁ := by
     use x
     use y
     use z
-    -- simp? [and_self, and_true]
     rcases ha with ⟨hSphere3, h0x, h0y, h0z⟩
     ring_nf at h0x h0y h0z
     simp only [zero_eq_mul, mul_eq_zero, OfNat.ofNat_ne_zero, or_false] at h0x h0y h0z
@@ -111,7 +110,7 @@ theorem EqualSetsSoqqtstqm1₀AndSoqqtstqm1₁ : Soqqtstqm1₀ = Soqqtstqm1₁ :
     use y
     use z
     rcases h₀ with ⟨h₁, hx, hy, hz⟩
-    simp at *
+    simp only [and_self, and_true] at *
     have EqSplit : ∀ (x₀ : ℝ), x₀ = r * x₀ * 2 → (x₀ = 0 ∨ r = 1 / 2) := by
       intro x₀ h
       have hFactored : x₀ * (1 - r * 2) = 0 := by linarith

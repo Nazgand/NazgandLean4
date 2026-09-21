@@ -425,3 +425,16 @@ theorem SymmetricArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → �
   rfl
 
 #print axioms SymmetricArgumentSumRuleTensor
+
+theorem ArgumentSumRuleTensor.Linear (Dim : ℕ) {DE : DiffEq} {f0 f1 : ℂ → ℂ} (hf0 : f0 ∈ DE.SetOfSolutions)
+  (hf1 : f1 ∈ DE.SetOfSolutions) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
+  ArgumentSumRuleTensor Dim (DiffEq.IsSolution.Add hf0 hf1 : (f0 + f1) ∈ DE.SetOfSolutions) g hg =
+  ArgumentSumRuleTensor Dim hf0 g hg + ArgumentSumRuleTensor Dim hf1 g hg := by
+  symm
+  apply (ExistsUniqueArgumentSumRuleTensor Dim (DiffEq.IsSolution.Add hf0 hf1) g hg _).mp
+  have h0 : IsArgumentSumRuleTensor Dim hf0 g hg (ArgumentSumRuleTensor Dim hf0 g hg) :=
+    (ExistsUniqueArgumentSumRuleTensor Dim hf0 g hg (ArgumentSumRuleTensor Dim hf0 g hg)).mpr rfl
+  have h1 : IsArgumentSumRuleTensor Dim hf1 g hg (ArgumentSumRuleTensor Dim hf1 g hg) :=
+    (ExistsUniqueArgumentSumRuleTensor Dim hf1 g hg (ArgumentSumRuleTensor Dim hf1 g hg)).mpr rfl
+  intro z
+  simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, ← h0 z, ← h1 z]

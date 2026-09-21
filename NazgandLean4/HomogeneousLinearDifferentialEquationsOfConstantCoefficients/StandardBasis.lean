@@ -1,6 +1,7 @@
 import Mathlib
 import NazgandLean4.Calculus
 import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.ArgumentSumRule
 set_option maxHeartbeats 0
 open Finset Matrix
 
@@ -241,3 +242,67 @@ theorem SolutionStandardBasisForm (DE : DiffEq) (f : ℂ → ℂ) (hf : DE.IsSol
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
 #print axioms SolutionStandardBasisForm
+
+noncomputable def StandardBasisArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} (k : Fin DE.Degree) :
+  (Fin Dim → Fin DE.Degree) → ℂ :=
+  ArgumentSumRuleTensor Dim (StandardBasisIsSolution DE k) DE.StandardBasis (StandardBasisIsBasis DE)
+
+/-- Tensor entries are the standard-basis coefficients indexed by the sum of the indices. -/
+theorem StandardBasisArgumentSumRuleTensorSimp (Dim : ℕ) {DE : DiffEq} (k : Fin DE.Degree) :
+    StandardBasisArgumentSumRuleTensor Dim k = fun position =>
+      StandardBasisCoeffs DE k (∑ j : Fin Dim, (position j).val) := by
+  classical
+  have hcoeff (k : Fin DE.Degree) (m : ℕ) :
+      iteratedDeriv m (DE.StandardBasis k) 0 = StandardBasisCoeffs DE k m :=
+    SummablePowerSeriesIteratedDerivAt0 m (StandardBasisSummable DE k) rfl
+  simp_rw [← hcoeff]
+  have hadd (a b : ℕ) (f : ℂ → ℂ) :
+      iteratedDeriv a (iteratedDeriv b f) = iteratedDeriv (a + b) f := by
+    induction a with
+    | zero => simp only [iteratedDeriv_zero, zero_add]
+    | succ a ih => simp only [iteratedDeriv_succ, ih, Nat.succ_add]
+  have hW : (Matrix.of fun i j : Fin DE.Degree =>
+      iteratedDeriv i (DE.StandardBasis j) 0) = 1 := by
+    ext i j
+    simp only [StandardBasisInitialConditions, Matrix.of_apply, Matrix.one_apply]
+  have hE (k i : Fin DE.Degree) :
+      ExtractedFunctions (StandardBasisIsSolution DE k) DE.StandardBasis
+        (StandardBasisIsBasis DE) i = iteratedDeriv i (DE.StandardBasis k) := by
+    funext z
+    simp only [ExtractedFunctions, hW, inv_one, Matrix.one_mulVec]
+  have hA (k i j : Fin DE.Degree) :
+      ArgumentSumRule2Matrix (StandardBasisIsSolution DE k) DE.StandardBasis
+        (StandardBasisIsBasis DE) i j =
+      iteratedDeriv j (iteratedDeriv i (DE.StandardBasis k)) 0 := by
+    simp only [ArgumentSumRule2Matrix, Matrix.of_apply, MatrixEntries,
+      hW, inv_one, Matrix.one_mulVec, hE, hadd, Nat.add_comm]
+  induction Dim generalizing k with
+  | zero =>
+    funext position
+    simp only [StandardBasisArgumentSumRuleTensor, ArgumentSumRuleTensor,
+      Fin.sum_univ_zero, iteratedDeriv_zero]
+  | succ d ih =>
+    funext position
+    change (∑ j : Fin DE.Degree,
+      ArgumentSumRule2Matrix (StandardBasisIsSolution DE k) DE.StandardBasis
+        (StandardBasisIsBasis DE) (position (Fin.last d)) j *
+      StandardBasisArgumentSumRuleTensor d j (Fin.init position)) = _
+    simp only [hA, ih]
+    let a := position (Fin.last d)
+    let s := ∑ j : Fin d, (Fin.init position j).val
+    have hg : DE.IsSolution (iteratedDeriv a (DE.StandardBasis k)) := by
+      have h := ExtractedFunctionsAreSolutions (StandardBasisIsSolution DE k)
+        DE.StandardBasis (StandardBasisIsBasis DE) a
+      rwa [hE] at h
+    have hexp : iteratedDeriv a (DE.StandardBasis k) = fun z =>
+        ∑ j : Fin DE.Degree, iteratedDeriv j (iteratedDeriv a (DE.StandardBasis k)) 0 *
+          DE.StandardBasis j z := by
+      exact (SolutionStandardBasisForm DE _ hg).trans (by
+        ext z
+        simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul])
+    have h := congrArg (fun f : ℂ → ℂ => iteratedDeriv s f 0) hexp
+    rw [ComplexIteratedDerivSumConstMul DE.StandardBasis
+      (fun j => (StandardBasisIsSolution DE j).1)] at h
+    rw [hadd] at h
+    rw [← h, Fin.sum_univ_castSucc]
+    rfl

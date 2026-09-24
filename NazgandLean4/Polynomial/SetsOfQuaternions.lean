@@ -97,24 +97,24 @@ proof_wanted EqualSetsSoqw4pin1₁AndSoqw4pin1₃ : Soqw4pin1₁ = Soqw4pin1₃
 
 -- General comparison of sets of solutions to polynomials of type ℂ and ℍ[ℝ]
 
-noncomputable def PolynomialℂFromCoeffs {k : ℕ} (c : Fin k → ℝ) : Polynomial ℂ :=
+noncomputable def PolynomialℂFromℝCoeffs {k : ℕ} (c : Fin k → ℝ) : Polynomial ℂ :=
   ∑ (k₀ : Fin k), Polynomial.monomial k₀.val (c k₀)
 
-noncomputable def PolynomialℍFromCoeffs {k : ℕ} (c : Fin k → ℝ) : Polynomial (ℍ[ℝ]) :=
+noncomputable def PolynomialℍFromℝCoeffs {k : ℕ} (c : Fin k → ℝ) : Polynomial (ℍ[ℝ]) :=
   ∑ (k₀ : Fin k), Polynomial.monomial k₀.val (c k₀)
 
-noncomputable def ℂRootsFromCoeffs {k : ℕ} (c : Fin k → ℝ) : Set ℂ :=
-  {z : ℂ | (PolynomialℂFromCoeffs c).eval z = 0}
+noncomputable def ℂRootsFromℝCoeffs {k : ℕ} (c : Fin k → ℝ) : Set ℂ :=
+  {z : ℂ | (PolynomialℂFromℝCoeffs c).eval z = 0}
 
-noncomputable def ℍRootsFromCoeffs {k : ℕ} (c : Fin k → ℝ) : Set ℍ[ℝ] :=
-  {q : ℍ[ℝ] | (PolynomialℍFromCoeffs c).eval q = 0}
+noncomputable def ℍRootsFromℝCoeffs {k : ℕ} (c : Fin k → ℝ) : Set ℍ[ℝ] :=
+  {q : ℍ[ℝ] | (PolynomialℍFromℝCoeffs c).eval q = 0}
 
 private theorem evalPolynomialFromCoeffs_map {k : ℕ} (c : Fin k → ℝ)
   (f : ℂ →ₐ[ℝ] ℍ[ℝ]) (z : ℂ) :
-    f ((PolynomialℂFromCoeffs c).eval z) =
-      (PolynomialℍFromCoeffs c).eval (f z) := by
+    f ((PolynomialℂFromℝCoeffs c).eval z) =
+      (PolynomialℍFromℝCoeffs c).eval (f z) := by
   have hreal (r : ℝ) : f (r : ℂ) = (r : ℍ[ℝ]) := f.commutes r
-  simp [PolynomialℂFromCoeffs, PolynomialℍFromCoeffs,
+  simp [PolynomialℂFromℝCoeffs, PolynomialℍFromℝCoeffs,
     Polynomial.eval_finsetSum, Polynomial.eval_monomial, map_sum, hreal]
 
 private theorem existsComplexEmbedding {z : ℂ} {q : ℍ[ℝ]}
@@ -144,13 +144,13 @@ private theorem existsComplexEmbedding {z : ℂ} {q : ℍ[ℝ]}
       mul_inv_cancel₀, one_smul, re_add_im]
 
 theorem CompareRootsℂℍ {k : ℕ} (c : Fin k → ℝ) :
-  ℂRootsFromCoeffs c = {z : ℂ | ∃ q ∈ (ℍRootsFromCoeffs c), (z.re = q.re ∧ ‖z.im‖ = ‖q.im‖)} := by
+  ℂRootsFromℝCoeffs c = {z : ℂ | ∃ q ∈ (ℍRootsFromℝCoeffs c), (z.re = q.re ∧ ‖z.im‖ = ‖q.im‖)} := by
   ext z
   constructor
   · intro hz
     refine ⟨ofComplex z, ?_, rfl, ?_⟩
-    · change (PolynomialℍFromCoeffs c).eval (ofComplex z) = 0
-      rw [← evalPolynomialFromCoeffs_map c, show (PolynomialℂFromCoeffs c).eval z = 0 from hz, map_zero]
+    · change (PolynomialℍFromℝCoeffs c).eval (ofComplex z) = 0
+      rw [← evalPolynomialFromCoeffs_map c, show (PolynomialℂFromℝCoeffs c).eval z = 0 from hz, map_zero]
     · have h : normSq (ofComplex z).im = z.im ^ 2 := by
         change normSq (z : ℍ[ℝ]).im = z.im ^ 2
         simp only [normSq_def', re_im, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
@@ -161,14 +161,14 @@ theorem CompareRootsℂℍ {k : ℕ} (c : Fin k → ℝ) :
         Real.norm_eq_abs z.im]
   · rintro ⟨q, hq, hre, him⟩
     obtain ⟨f, hf⟩ := existsComplexEmbedding hre him
-    change (PolynomialℂFromCoeffs c).eval z = 0
+    change (PolynomialℂFromℝCoeffs c).eval z = 0
     apply f.injective
-    change f ((PolynomialℂFromCoeffs c).eval z) = f 0
+    change f ((PolynomialℂFromℝCoeffs c).eval z) = f 0
     rw [map_zero, evalPolynomialFromCoeffs_map c, hf]
     exact hq
 
 theorem CompareRootsℍℂ₀ {k : ℕ} (c : Fin k → ℝ) :
-  ℍRootsFromCoeffs c = {q : ℍ[ℝ] | ∃ z ∈ (ℂRootsFromCoeffs c), (z.re = q.re ∧ ‖z.im‖ = ‖q.im‖)} := by
+  ℍRootsFromℝCoeffs c = {q : ℍ[ℝ] | ∃ z ∈ (ℂRootsFromℝCoeffs c), (z.re = q.re ∧ ‖z.im‖ = ‖q.im‖)} := by
   ext q
   constructor
   · intro hq
@@ -179,12 +179,12 @@ theorem CompareRootsℍℂ₀ {k : ℕ} (c : Fin k → ℝ) :
     exact ⟨q, hq, rfl, him⟩
   · rintro ⟨z, hz, hre, him⟩
     obtain ⟨f, hf⟩ := existsComplexEmbedding hre him
-    change (PolynomialℍFromCoeffs c).eval q = 0
+    change (PolynomialℍFromℝCoeffs c).eval q = 0
     rw [← hf, ← evalPolynomialFromCoeffs_map c,
-      show (PolynomialℂFromCoeffs c).eval z = 0 from hz, map_zero]
+      show (PolynomialℂFromℝCoeffs c).eval z = 0 from hz, map_zero]
 
 theorem CompareRootsℍℂ₁ {k : ℕ} (c : Fin k → ℝ) :
-  ℍRootsFromCoeffs c = {q : ℍ[ℝ] | ∃ z ∈ (ℂRootsFromCoeffs c),
+  ℍRootsFromℝCoeffs c = {q : ℍ[ℝ] | ∃ z ∈ (ℂRootsFromℝCoeffs c),
     ∃ sno ∈ Soqtstn1₀, (z.re = q.re ∧ z.im • sno = q.im)} := by
   rw [CompareRootsℍℂ₀ c]
   ext q
@@ -203,3 +203,43 @@ theorem CompareRootsℍℂ₁ {k : ℕ} (c : Fin k → ℝ) :
     have hn : ‖sno‖ = 1 := hsno.1
     refine ⟨z, hz, hre, ?_⟩
     rw [← him, norm_smul, hn, mul_one]
+
+-- Evaluation of PolynomialℍFromℝCoeffs
+theorem EvalPolynomialℍFromℝCoeffs {k : ℕ} (c : Fin k → ℝ) (q : ℍ[ℝ]) :
+  let qImI := q.im / ‖q.im‖
+  let qℂeval := (PolynomialℂFromℝCoeffs c).eval (q.re + ‖q.im‖ * Complex.I)
+  (PolynomialℍFromℝCoeffs c).eval q = qℂeval.re + qℂeval.im * qImI := by
+  dsimp only
+  let z : ℂ := q.re + ‖q.im‖ * Complex.I
+  obtain ⟨f, hf⟩ := existsComplexEmbedding (z := z) (q := q)
+    (by simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
+      Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, z]) (by simp only [Complex.add_im,
+        Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, Complex.I_im, mul_one, Complex.I_re,
+        mul_zero, add_zero, zero_add, norm_norm, z])
+  rw [← hf, ← evalPolynomialFromCoeffs_map c]
+  rw [hf]
+  have hreal (r : ℝ) : f (r : ℂ) = (r : ℍ[ℝ]) := f.commutes r
+  have hmap (w : ℂ) : f w = (w.re : ℍ[ℝ]) + w.im • f Complex.I := by
+    conv_lhs => rw [← Complex.re_add_im w]
+    rw [map_add, map_mul, hreal, hreal, coe_mul_eq_smul]
+  rw [hmap]
+  by_cases hzero : q.im = 0
+  · have heval : ((PolynomialℂFromℝCoeffs c).eval z).im = 0 := by
+      simp only [hzero, norm_zero, Complex.ofReal_zero, zero_mul, add_zero, PolynomialℂFromℝCoeffs,
+        Polynomial.eval_finsetSum, Polynomial.eval_monomial, ← Complex.ofReal_pow, Complex.im_sum,
+        Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, Finset.sum_const_zero, z]
+    change _ = _ + _ * _
+    simp only [show q.re + ‖q.im‖ * Complex.I = z from rfl, heval,
+      zero_smul, coe_zero, zero_mul, add_zero]
+  · have hn : ‖q.im‖ ≠ 0 := norm_ne_zero_iff.mpr hzero
+    have hi : ‖q.im‖ • f Complex.I = q.im := by
+      have h := hmap z
+      simp only [z, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
+        Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im,
+        sub_self, add_zero, Complex.add_im, Complex.mul_im, mul_one, zero_add, hf] at h
+      exact add_left_cancel (h.symm.trans (re_add_im q).symm)
+    have hunit : q.im / (‖q.im‖ : ℍ[ℝ]) = f Complex.I := by
+      rw [div_eq_mul_inv, ← coe_inv, Quaternion.mul_coe_eq_smul]
+      have h := congrArg (fun x : ℍ[ℝ] => ‖q.im‖⁻¹ • x) hi
+      simpa only [smul_smul, inv_mul_cancel₀ hn, one_smul] using h.symm
+    rw [hunit, coe_mul_eq_smul]

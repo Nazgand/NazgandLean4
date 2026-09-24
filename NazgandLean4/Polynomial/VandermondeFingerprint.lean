@@ -1,11 +1,5 @@
 import Mathlib
-set_option maxHeartbeats 0
-
-noncomputable def PolynomialFromRoots {k : ℕ} (r : Fin k → ℂ) : Polynomial ℂ :=
-  ∏ (k₀ : Fin k), (Polynomial.monomial 1 1 - Polynomial.monomial 0 (r k₀))
-
-noncomputable def PolynomialFromCoeffs {k : ℕ} (c : Fin k → ℂ) : Polynomial ℂ :=
-  ∑ (k₀ : Fin k), Polynomial.monomial k₀.val (c k₀)
+import NazgandLean4.Polynomial.Basic
 
 def PolynomialFingerprintFromRoots {k : ℕ} (r : Fin k → ℂ) (p : Polynomial ℂ) :=
   Matrix.of (λ (y : Fin k) (_ : Fin 1) ↦ p.eval (r y))

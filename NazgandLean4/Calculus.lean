@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 theorem iteratedDerivOf0 (k : ℕ) : iteratedDeriv k (0 : ℂ → ℂ) = 0 := by
   induction k with

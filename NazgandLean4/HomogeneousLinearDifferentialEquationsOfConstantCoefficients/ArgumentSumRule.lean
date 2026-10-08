@@ -2,10 +2,15 @@
 Formalization of this theorem (previously a conjecture)
 https://GitHub.Com/Nazgand/NazgandMathBook/blob/master/PDFs/ArgumentSumRulesFromHomogeneousLinearDifferentialEquationsOfConstantCoefficients.pdf
 -/
-import Mathlib
-import NazgandLean4.Calculus
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Wronskian
+module
+
+public import Mathlib
+public import NazgandLean4.Calculus
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Wronskian
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 open Finset Matrix
 

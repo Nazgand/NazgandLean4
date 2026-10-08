@@ -1,5 +1,9 @@
-import Mathlib
-import NazgandLean4.Polynomial.Basic
+module
+
+public import Mathlib
+public import NazgandLean4.Polynomial.Basic
+
+@[expose] public section
 
 def PolynomialFingerprintFromRoots {k : ℕ} (r : Fin k → ℂ) (p : Polynomial ℂ) :=
   Matrix.of (λ (y : Fin k) (_ : Fin 1) ↦ p.eval (r y))

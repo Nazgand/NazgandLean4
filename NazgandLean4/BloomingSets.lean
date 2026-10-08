@@ -1,5 +1,10 @@
-import Mathlib
-import NazgandLean4.WellOrderingPrinciple
+module
+
+public import Mathlib
+public import NazgandLean4.WellOrderingPrinciple
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 
 axiom «🌸» : Type -- '«🌸»' is also known as 'Bloom'

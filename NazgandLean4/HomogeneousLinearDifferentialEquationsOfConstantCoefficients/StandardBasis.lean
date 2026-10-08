@@ -1,7 +1,12 @@
-import Mathlib
-import NazgandLean4.Calculus
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.ArgumentSumRule
+module
+
+public import Mathlib
+public import NazgandLean4.Calculus
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.ArgumentSumRule
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 open Finset Matrix
 
@@ -306,3 +311,81 @@ theorem StandardBasisArgumentSumRuleTensorSimp (Dim : ℕ) {DE : DiffEq} (k : Fi
     rw [hadd] at h
     rw [← h, Fin.sum_univ_castSucc]
     rfl
+
+/-- If `C` changes `g` to the standard basis, its entries act on each tensor input,
+while `C⁻¹` expresses the chosen basis function `g k` in the standard basis. -/
+theorem ArgumentSumRuleTensorSimp (Dim : ℕ) {DE : DiffEq}
+    (g : Fin DE.Degree → ℂ → ℂ) (hg : DE.IsBasis g) (k : Fin DE.Degree)
+    (C : Matrix (Fin DE.Degree) (Fin DE.Degree) ℂ) (hC : IsUnit C)
+    (hCg : ∀ z : ℂ, C * Vec g z = Vec DE.StandardBasis z) :
+    ArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg = fun position =>
+      ∑ i : Fin DE.Degree, ∑ standardPosition : Fin Dim → Fin DE.Degree,
+        C⁻¹ k i * StandardBasisArgumentSumRuleTensor Dim i standardPosition *
+          ∏ j : Fin Dim, C (standardPosition j) (position j) := by
+  classical
+  have hstandard (i : Fin DE.Degree) (z : ℂ) :
+      DE.StandardBasis i z = ∑ j : Fin DE.Degree, C i j * g j z := by
+    have h := congrFun (congrFun (hCg z) i) 0
+    simpa only [Matrix.mul_apply, Vec, Matrix.of_apply] using h.symm
+  have hginv (z : ℂ) : C⁻¹ * Vec DE.StandardBasis z = Vec g z := by
+    rw [← hCg z, Matrix.nonsing_inv_mul_cancel_left C _
+      ((Matrix.isUnit_iff_isUnit_det C).mp hC)]
+  have hfunction (z : ℂ) :
+      g k z = ∑ i : Fin DE.Degree, C⁻¹ k i * DE.StandardBasis i z := by
+    have h := congrFun (congrFun (hginv z) k) 0
+    simpa only [Matrix.mul_apply, Vec, Matrix.of_apply] using h.symm
+  have htensor (i : Fin DE.Degree) (w : Fin Dim → ℂ) :
+      DE.StandardBasis i (∑ j : Fin Dim, w j) =
+        ∑ standardPosition : Fin Dim → Fin DE.Degree,
+          StandardBasisArgumentSumRuleTensor Dim i standardPosition *
+            ∏ j : Fin Dim, DE.StandardBasis (standardPosition j) (w j) :=
+    (ExistsUniqueArgumentSumRuleTensor Dim (StandardBasisIsSolution DE i)
+      DE.StandardBasis (StandardBasisIsBasis DE) _).mpr rfl w
+  symm
+  apply (ExistsUniqueArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg _).mp
+  intro z
+  have hprod (standardPosition : Fin Dim → Fin DE.Degree) :
+      (∏ j : Fin Dim, DE.StandardBasis (standardPosition j) (z j)) =
+        ∑ position : Fin Dim → Fin DE.Degree,
+          (∏ j : Fin Dim, C (standardPosition j) (position j)) *
+            ∏ j : Fin Dim, g (position j) (z j) := by
+    simp_rw [hstandard]
+    rw [Fintype.prod_sum]
+    apply Finset.sum_congr rfl
+    intro position _
+    exact Finset.prod_mul_distrib
+  rw [hfunction]
+  simp_rw [htensor, hprod, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin DE.Degree))
+    (t := Finset.univ (α := Fin Dim → Fin DE.Degree))]
+  rw [Finset.sum_comm]
+  simp_rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro position _
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro standardPosition _
+  ring
+
+/-- Every basis admits a unique invertible change-of-basis matrix giving the standard-basis
+formula for its argument-sum tensors in every dimension. -/
+theorem ExistsUniqueArgumentSumRuleTensorSimp {DE : DiffEq}
+    (g : Fin DE.Degree → ℂ → ℂ) (hg : DE.IsBasis g) :
+    ∃! C : Matrix (Fin DE.Degree) (Fin DE.Degree) ℂ,
+      IsUnit C ∧ (∀ z : ℂ, C * Vec g z = Vec DE.StandardBasis z) ∧
+        ∀ (Dim : ℕ) (k : Fin DE.Degree),
+          ArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg = fun position =>
+            ∑ i : Fin DE.Degree, ∑ standardPosition : Fin Dim → Fin DE.Degree,
+              C⁻¹ k i * StandardBasisArgumentSumRuleTensor Dim i standardPosition *
+                ∏ j : Fin Dim, C (standardPosition j) (position j) := by
+  obtain ⟨C, hC, hCg⟩ :=
+    ExistInvertibleMatrixMulBasis0ToGetBasis1 g DE.StandardBasis hg (StandardBasisIsBasis DE)
+  refine ⟨C, ⟨hC, hCg, fun Dim k => ArgumentSumRuleTensorSimp Dim g hg k C hC hCg⟩, ?_⟩
+  intro D hD
+  ext i j
+  apply congrFun (hg.2 (D i) (C i) ?_) j
+  funext z
+  have h := congrFun (congrFun ((hD.2.1 z).trans (hCg z).symm) i) 0
+  simpa only [Matrix.mul_apply, Vec, Matrix.of_apply] using h

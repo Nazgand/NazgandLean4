@@ -2,7 +2,12 @@
 PDF document this is based on:
 https://github.com/Nazgand/NazgandMathBook/blob/master/RootOfUnityExponentialSumFunction.pdf
 -/
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 open Complex Classical NormedSpace Finset Real
 
@@ -557,18 +562,18 @@ theorem RuesN4EqualsCoshCosh (z : ℂ) : Rues 4 z = cosh (z / (1 + I)) * cosh (z
   rw [h₂]
   clear h₂
   have h₃ : (1 + I)⁻¹ = (1 - I) / 2 := by
-    rw [Inv.inv, Complex.instInv, normSq]
-    simp only [MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ofReal_inv, ofReal_add, ofReal_mul,
+    rw [Complex.inv_def, normSq]
+    simp only [MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ofReal_inv, ofReal_add,
       map_add, map_one, conj_I, add_re, one_re, I_re, add_zero, ofReal_one, mul_one, add_im, one_im,
       I_im, zero_add]
     ring_nf
   rw [h₃]
   clear h₃
   have h₄ : (1 - I)⁻¹ = (1 + I) / 2 := by
-    rw [Inv.inv, Complex.instInv, normSq]
-    simp only [MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ofReal_inv, ofReal_add, ofReal_mul,
+    rw [Complex.inv_def, normSq]
+    simp only [MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk, ofReal_inv, ofReal_add,
       map_sub, map_one, conj_I, sub_neg_eq_add, sub_re, one_re, I_re, sub_zero, ofReal_one, mul_one,
-      sub_im, one_im, I_im, zero_sub, ofReal_neg, mul_neg, neg_neg]
+      sub_im, one_im, I_im, zero_sub, mul_neg, neg_neg]
     ring_nf
   simp only [h₄, ← Complex.exp_add]
   ring_nf

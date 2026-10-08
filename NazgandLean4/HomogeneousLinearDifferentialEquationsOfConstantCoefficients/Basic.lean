@@ -1,5 +1,10 @@
-import Mathlib
-import NazgandLean4.Calculus
+module
+
+public import Mathlib
+public import NazgandLean4.Calculus
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 open Finset Matrix
 

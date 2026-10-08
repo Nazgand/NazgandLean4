@@ -1,6 +1,11 @@
-import Mathlib
-import NazgandLean4.Calculus
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+module
+
+public import Mathlib
+public import NazgandLean4.Calculus
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+
+@[expose] public section
+
 open Finset Matrix
 
 theorem Wronskian_Invertible {DE : DiffEq} (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :

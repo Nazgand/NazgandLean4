@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 
 def PosNat : Set ℕ := {k : ℕ | k > 0}

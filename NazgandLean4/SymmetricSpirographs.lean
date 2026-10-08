@@ -1,5 +1,10 @@
-import Mathlib
-import NazgandLean4.IntegerInduction
+module
+
+public import Mathlib
+public import NazgandLean4.IntegerInduction
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 open Complex Classical Real
 

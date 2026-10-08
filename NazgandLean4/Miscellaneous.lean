@@ -1,5 +1,10 @@
-import Mathlib
-import Mathlib.Analysis.Analytic.Order
+module
+
+public import Mathlib
+public import Mathlib.Analysis.Analytic.Order
+
+@[expose] public section
+
 set_option maxHeartbeats 0
 
 theorem GeneralPigeonholePrinciple₀ (k : ℕ) (f : ℕ → ℝ) (slb : ℝ)

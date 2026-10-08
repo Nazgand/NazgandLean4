@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 noncomputable def PolynomialFromRoots {k : ℕ} (r : Fin k → ℂ) : Polynomial ℂ :=
   ∏ (k₀ : Fin k), (Polynomial.monomial 1 1 - Polynomial.monomial 0 (r k₀))

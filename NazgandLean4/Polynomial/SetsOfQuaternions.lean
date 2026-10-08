@@ -1,4 +1,9 @@
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
+
 open Quaternion Classical
 
 -- Declare a Set Of Quaternions That Square To Negative 1

@@ -1,6 +1,10 @@
-import NazgandLean4.RootOfUnityExponentialSum.Basic
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
-import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.StandardBasis
+module
+
+public import NazgandLean4.RootOfUnityExponentialSum.Basic
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.Basic
+public import NazgandLean4.HomogeneousLinearDifferentialEquationsOfConstantCoefficients.StandardBasis
+
+@[expose] public section
 
 def RuesDiffDiffEq (n : ℕ+) : DiffEq :=
   { Degree := n

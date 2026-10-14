@@ -180,7 +180,7 @@ theorem StandardBasisIsSolution (DE : DiffEq) (k : Fin ↑DE.Degree) : DE.IsSolu
 
 theorem StandardBasisIsBasis (DE : DiffEq) : DE.IsBasis (DE.StandardBasis) := by
   constructor
-  · ext h; constructor
+  · intro h; constructor
     · intro h_sol
       use fun k => iteratedDeriv k h 0
       let g := λ z => ∑ k : Fin DE.Degree, iteratedDeriv k h 0 * DE.StandardBasis k z
@@ -211,7 +211,6 @@ theorem StandardBasisIsBasis (DE : DiffEq) : DE.IsBasis (DE.StandardBasis) := by
     · rintro ⟨b, rfl⟩
       convert LinearCombinationOfSolutions Finset.univ (DE.StandardBasis) b
           (fun k _ => StandardBasisIsSolution DE k)
-      rfl
   · intro b₀ b₁ h_eq
     ext k
     have h_deriv_k : iteratedDeriv k (λ z => ∑ i, b₀ i * DE.StandardBasis i z) 0 =
@@ -226,10 +225,7 @@ theorem StandardBasisIsBasis (DE : DiffEq) : DE.IsBasis (DE.StandardBasis) := by
 
 theorem SolutionStandardBasisForm (DE : DiffEq) (f : ℂ → ℂ) (hf : DE.IsSolution f) :
   f = ∑ (k : Fin DE.Degree), (iteratedDeriv k f 0) • DE.StandardBasis k := by
-  change f ∈ DE.SetOfSolutions at hf
-  have h_span := (StandardBasisIsBasis DE).1
-  rw [h_span] at hf
-  rcases hf with ⟨b, hb⟩
+  obtain ⟨b, hb⟩ := ((StandardBasisIsBasis DE).1 f).mp hf
   have h_deriv (k : Fin DE.Degree) : iteratedDeriv k f 0 = b k := by
     rw [hb]
     rw [ComplexIteratedDerivSumConstMul (DE.StandardBasis) (fun i => (StandardBasisIsSolution DE i).1) b]
@@ -318,7 +314,7 @@ theorem ArgumentSumRuleTensorSimp (Dim : ℕ) {DE : DiffEq}
     (g : Fin DE.Degree → ℂ → ℂ) (hg : DE.IsBasis g) (k : Fin DE.Degree)
     (C : Matrix (Fin DE.Degree) (Fin DE.Degree) ℂ) (hC : IsUnit C)
     (hCg : ∀ z : ℂ, C * Vec g z = Vec DE.StandardBasis z) :
-    ArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg = fun position =>
+    ArgumentSumRuleTensor Dim (BasisFunctionsAreSolutions g hg k) g hg = fun position =>
       ∑ i : Fin DE.Degree, ∑ standardPosition : Fin Dim → Fin DE.Degree,
         C⁻¹ k i * StandardBasisArgumentSumRuleTensor Dim i standardPosition *
           ∏ j : Fin Dim, C (standardPosition j) (position j) := by
@@ -342,7 +338,7 @@ theorem ArgumentSumRuleTensorSimp (Dim : ℕ) {DE : DiffEq}
     (ExistsUniqueArgumentSumRuleTensor Dim (StandardBasisIsSolution DE i)
       DE.StandardBasis (StandardBasisIsBasis DE) _).mpr rfl w
   symm
-  apply (ExistsUniqueArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg _).mp
+  apply (ExistsUniqueArgumentSumRuleTensor Dim (BasisFunctionsAreSolutions g hg k) g hg _).mp
   intro z
   have hprod (standardPosition : Fin Dim → Fin DE.Degree) :
       (∏ j : Fin Dim, DE.StandardBasis (standardPosition j) (z j)) =
@@ -376,7 +372,7 @@ theorem ExistsUniqueArgumentSumRuleTensorSimp {DE : DiffEq}
     ∃! C : Matrix (Fin DE.Degree) (Fin DE.Degree) ℂ,
       IsUnit C ∧ (∀ z : ℂ, C * Vec g z = Vec DE.StandardBasis z) ∧
         ∀ (Dim : ℕ) (k : Fin DE.Degree),
-          ArgumentSumRuleTensor Dim (BasisInSetOfSolutions g hg k) g hg = fun position =>
+          ArgumentSumRuleTensor Dim (BasisFunctionsAreSolutions g hg k) g hg = fun position =>
             ∑ i : Fin DE.Degree, ∑ standardPosition : Fin Dim → Fin DE.Degree,
               C⁻¹ k i * StandardBasisArgumentSumRuleTensor Dim i standardPosition *
                 ∏ j : Fin Dim, C (standardPosition j) (position j) := by

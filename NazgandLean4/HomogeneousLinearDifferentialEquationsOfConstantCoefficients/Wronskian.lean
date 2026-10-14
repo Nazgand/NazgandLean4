@@ -18,14 +18,8 @@ theorem Wronskian_Invertible {DE : DiffEq} (g : (Fin ↑DE.Degree) → ℂ → �
     rwa [isUnit_iff_ne_zero, not_not] at h_not_unit
   obtain ⟨v, hv_ne, hv_eq⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h_det_zero
   let f_zero := fun z => ∑ k, v k * g k z
-  have h_sol_g : ∀ j : Fin ↑DE.Degree, g j ∈ DE.SetOfSolutions := by
-    unfold DiffEq.IsBasis at hg
-    rw [hg.1]
-    intro j
-    simp only [Set.mem_ofPred_eq]
-    use (fun i => if i = j then 1 else 0)
-    ext z
-    simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+  have h_sol_g : ∀ j : Fin ↑DE.Degree, DE.IsSolution (g j) :=
+    BasisFunctionsAreSolutions g hg
   have h_f_zero_contdiff : Differentiable ℂ f_zero := by
     dsimp only [f_zero]
     exact SumOfDifferentiableIsDifferentiable g (λ k ↦ (h_sol_g k).1) v

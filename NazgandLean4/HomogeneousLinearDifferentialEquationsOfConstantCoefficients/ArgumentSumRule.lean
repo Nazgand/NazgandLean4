@@ -15,13 +15,13 @@ set_option maxHeartbeats 0
 open Finset Matrix
 
 noncomputable def ExtractedFunctions {DE : DiffEq} {f : ℂ → ℂ}
-  (_ : f ∈ DE.SetOfSolutions) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (_ : DE.IsBasis g)
+  (_ : DE.IsSolution f) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (_ : DE.IsBasis g)
   (k : Fin ↑DE.Degree) (z₁ : ℂ) : ℂ :=
   let W : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ := Matrix.of fun i j => iteratedDeriv i (g j) 0
   let F : Fin ↑DE.Degree → ℂ := fun i => iteratedDeriv i f z₁
   (W⁻¹ *ᵥ F) k
 
-theorem ExtractedFunctionsSpec {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem ExtractedFunctionsSpec {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) (z₀ z₁ : ℂ) :
   f (z₀ + z₁) = ∑ (k : (Fin ↑DE.Degree)), (ExtractedFunctions hf g hg k z₁) * g k z₀ := by
   let W : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ := Matrix.of fun i j => iteratedDeriv i (g j) 0
@@ -32,16 +32,13 @@ theorem ExtractedFunctionsSpec {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.Se
      dsimp only [C, ExtractedFunctions]
      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv W hW, Matrix.one_mulVec]
   let h_rhs := fun z => ∑ k, C k * g k z
-  have h_rhs_sol : h_rhs ∈ DE.SetOfSolutions := by
-    rw [hg.1]
-    simp only [Set.mem_ofPred_eq]
-    use C
-  have h_lhs_sol : (fun z => f (z + z₁)) ∈ DE.SetOfSolutions := ShiftedSolution z₁ hf
+  have h_rhs_sol : DE.IsSolution h_rhs := (hg.1 h_rhs).mpr ⟨C, rfl⟩
+  have h_lhs_sol : DE.IsSolution (fun z => f (z + z₁)) := ShiftedSolution z₁ hf
   let Diff := (fun z => f (z + z₁)) - h_rhs
-  have h_Diff_sol : Diff ∈ DE.SetOfSolutions := by
-    rw [hg.1] at h_rhs_sol h_lhs_sol ⊢
-    obtain ⟨b₁, hb₁⟩ := h_rhs_sol
-    obtain ⟨b₂, hb₂⟩ := h_lhs_sol
+  have h_Diff_sol : DE.IsSolution Diff := by
+    apply (hg.1 Diff).mpr
+    obtain ⟨b₁, hb₁⟩ := (hg.1 h_rhs).mp h_rhs_sol
+    obtain ⟨b₂, hb₂⟩ := (hg.1 _).mp h_lhs_sol
     use b₂ - b₁
     ext z
     simp only [Pi.sub_apply, hb₁, hb₂, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, Diff]
@@ -55,7 +52,7 @@ theorem ExtractedFunctionsSpec {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.Se
     simp only [zero_add]
     have h_iter_sum : iteratedDeriv i (fun z => ∑ k, C k * g k z) 0 =
         ∑ k, C k * iteratedDeriv i (g k) 0 :=
-      ComplexIteratedDerivSumConstMul g (fun k => (BasisInSetOfSolutions g hg k).1) C i 0
+      ComplexIteratedDerivSumConstMul g (fun k => (BasisFunctionsAreSolutions g hg k).1) C i 0
     rw [h_iter_sum]
     have h_mat_mul : (W *ᵥ C) i = ∑ k, W i k * C k := rfl
     have h_lhs : iteratedDeriv i f z₁ = (W *ᵥ C) i := by rw [h_sys]
@@ -69,19 +66,14 @@ theorem ExtractedFunctionsSpec {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.Se
   exact sub_eq_zero.mp (congrFun h_Diff_eq_zero z₀)
 
 theorem ExtractedFunctionsDifferentiable {DE : DiffEq} {f : ℂ → ℂ}
-  (hf : f ∈ DE.SetOfSolutions) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g)
+  (hf : DE.IsSolution f) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g)
   : ∀ (k : (Fin ↑DE.Degree)), Differentiable ℂ (ExtractedFunctions hf g hg k) := by
   let W : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ := Matrix.of fun i j => iteratedDeriv i (g j) 0
   have hW : IsUnit W := Wronskian_Invertible g hg
   rw [isUnit_iff_isUnit_det] at hW
   let W_inv := W.nonsingInvUnit hW
-  have h_sol_g : ∀ j : Fin ↑DE.Degree, g j ∈ DE.SetOfSolutions := by
-    unfold DiffEq.IsBasis at hg
-    rw [hg.1]
-    intro j
-    simp only [Set.mem_ofPred_eq]
-    use (fun k => if k = j then 1 else 0)
-    simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
+  have h_sol_g : ∀ j : Fin ↑DE.Degree, DE.IsSolution (g j) :=
+    BasisFunctionsAreSolutions g hg
   have h_lin_sys : ∀ z, W.mulVec (fun k => ExtractedFunctions hf g hg k z) =
     fun (j : Fin ↑DE.Degree) => iteratedDeriv (j : ℕ) f z := by
     intro z
@@ -116,7 +108,7 @@ theorem ExtractedFunctionsDifferentiable {DE : DiffEq} {f : ℂ → ℂ}
   exact SumOfDifferentiableIsDifferentiable f_vec h_diff_f_vec (fun i => (W_inv⁻¹ : Units _).val k i)
 
 theorem AppliedDifferentialOperator {DE : DiffEq} {f : ℂ → ℂ}
-  (hf : f ∈ DE.SetOfSolutions) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
+  (hf : DE.IsSolution f) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
   ∀ (z₀ z₁ : ℂ), 0 = ∑ (k : (Fin ↑DE.Degree)),
   (DE.KeyDifferentialOperator (ExtractedFunctions hf g hg k) z₁ * g k z₀) := by
   intros z₀ z₁
@@ -127,8 +119,7 @@ theorem AppliedDifferentialOperator {DE : DiffEq} {f : ℂ → ℂ}
     rw [show (fun z₁ => f (z₀ + z₁)) = (fun z₁ => f (z₁ + z₀)) by ring_nf] at h₉
     rw [← (congrFun h₉ z₁)]
     have h₅ := ShiftedSolution z₀ hf
-    unfold DiffEq.SetOfSolutions DiffEq.IsSolution at h₅
-    simp only [Set.mem_ofPred_eq] at h₅
+    unfold DiffEq.IsSolution at h₅
     unfold DiffEq.KeyDifferentialOperator at h₅
     exact (congr_fun h₅.2 z₁).symm
   unfold DiffEq.KeyDifferentialOperator at h₀ ⊢
@@ -141,9 +132,9 @@ theorem AppliedDifferentialOperator {DE : DiffEq} {f : ℂ → ℂ}
   intro k _
   ring
 
-theorem ExtractedFunctionsAreSolutions {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem ExtractedFunctionsAreSolutions {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
-  ∀ (k : (Fin ↑DE.Degree)), (ExtractedFunctions hf g hg k) ∈ DE.SetOfSolutions := by
+  ∀ (k : (Fin ↑DE.Degree)), DE.IsSolution (ExtractedFunctions hf g hg k) := by
   intros k
   constructor
   · exact ExtractedFunctionsDifferentiable hf g hg k
@@ -159,14 +150,14 @@ theorem ExtractedFunctionsAreSolutions {DE : DiffEq} {f : ℂ → ℂ} (hf : f �
       exact congrFun (h0 h1) k
     exact h1.symm
 
-noncomputable def MatrixEntries {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+noncomputable def MatrixEntries {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) (k : (Fin ↑DE.Degree)) :
   (Fin ↑DE.Degree) → ℂ :=
   let W : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ := Matrix.of fun i j => iteratedDeriv i (g j) 0
   let ek : Fin ↑DE.Degree → ℂ := fun i => iteratedDeriv i (ExtractedFunctions hf g hg k) 0
   (W⁻¹ *ᵥ ek)
 
-theorem MatrixEntriesUse {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem MatrixEntriesUse {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) (k : (Fin ↑DE.Degree)) :
   ExtractedFunctions hf g hg k = fun z₁ =>
   ∑ (k_1 : (Fin ↑DE.Degree)), (MatrixEntries hf g hg k) k_1 * g k_1 z₁ := by
@@ -179,12 +170,12 @@ theorem MatrixEntriesUse {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSol
   intro j _
   congr 1
 
-noncomputable def ArgumentSumRule2Matrix {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+noncomputable def ArgumentSumRule2Matrix {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
   Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ :=
   of λ (y : Fin ↑DE.Degree) (x : Fin ↑DE.Degree) => MatrixEntries hf g hg x y
 
-theorem ExistsUniqueArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem ExistsUniqueArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g)
   (A : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ) : A = ArgumentSumRule2Matrix hf g hg ↔
   (∀ (z₀ z₁ : ℂ), ((of λ (_ _ : Fin 1) => f (z₀ + z₁)) =
@@ -229,7 +220,7 @@ theorem ExistsUniqueArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : 
 
 #print axioms ExistsUniqueArgumentSumRuleMatrix
 
-theorem SymmetricArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem SymmetricArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g)
   (A : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ) : A = ArgumentSumRule2Matrix hf g hg →
   A = Aᵀ := by
@@ -306,22 +297,22 @@ theorem TensorProductBasisLinearIndependence (Dim : ℕ) {DE : DiffEq}
 def PermuteFunctionsByReorderingInputs {α : Type} (Perm : Equiv.Perm α) (β : Type) :
   Equiv.Perm (α → β) := Perm.symm.arrowCongr (Equiv.refl β)
 
-def IsArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (_ : f ∈ DE.SetOfSolutions)
+def IsArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (_ : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (_ : DE.IsBasis g)
   (Tensor : (Fin Dim → Fin ↑DE.Degree) → ℂ) : Prop :=
   (∀ (z : Fin Dim → ℂ), f (∑ (j : Fin Dim), (z j)) =
     ∑ (k : Fin Dim → Fin ↑DE.Degree), (Tensor k * ∏ (j : Fin Dim), (g (k j) (z j))))
 
-noncomputable def ArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+noncomputable def ArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
     (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) : (Fin Dim → Fin ↑DE.Degree) → ℂ :=
   match Dim with
   | 0 => fun _ => f 0
   | Dim' + 1 =>
     let A := ArgumentSumRule2Matrix hf g hg
-    let c_basis (j : Fin ↑DE.Degree) := ArgumentSumRuleTensor Dim' (BasisInSetOfSolutions g hg j) g hg
+    let c_basis (j : Fin ↑DE.Degree) := ArgumentSumRuleTensor Dim' (BasisFunctionsAreSolutions g hg j) g hg
     fun k => ∑ j : Fin ↑DE.Degree, A (k (Fin.last Dim')) j * c_basis j (Fin.init k)
 
-theorem ExistsUniqueArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem ExistsUniqueArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) (T₀ : (Fin Dim → Fin ↑DE.Degree) → ℂ) :
   IsArgumentSumRuleTensor Dim hf g hg T₀ ↔ T₀ = ArgumentSumRuleTensor Dim hf g hg := by
   have hExist : IsArgumentSumRuleTensor Dim hf g hg (ArgumentSumRuleTensor Dim hf g hg) := by
@@ -336,7 +327,7 @@ theorem ExistsUniqueArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ →
       have h_scalar : ∀ z₀ z₁, f (z₀ + z₁) = ((Vec g z₀)ᵀ * A * Vec g z₁) 0 0 := by
         intros z₀ z₁
         exact congr_fun (congr_fun ((ExistsUniqueArgumentSumRuleMatrix hf g hg (ArgumentSumRule2Matrix hf g hg)).mp (by rfl) z₀ z₁) 0) 0
-      let c_basis (j : Fin ↑DE.Degree) := ArgumentSumRuleTensor LowerDim (BasisInSetOfSolutions g hg j) g hg
+      let c_basis (j : Fin ↑DE.Degree) := ArgumentSumRuleTensor LowerDim (BasisFunctionsAreSolutions g hg j) g hg
       calc f (∑ i : Fin (LowerDim + 1), z i)
         = f ((∑ j : Fin LowerDim, z (Fin.castSucc j)) + z (Fin.last LowerDim)) := by
             rw [Fin.sum_univ_castSucc]
@@ -352,7 +343,7 @@ theorem ExistsUniqueArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ →
               intro p _
               apply Finset.sum_congr rfl
               intro q _
-              rw [IH (BasisInSetOfSolutions g hg q) (c_basis q)]
+              rw [IH (BasisFunctionsAreSolutions g hg q) (c_basis q)]
         _ = ∑ k : Fin (LowerDim + 1) → Fin ↑DE.Degree,
             (∑ j : Fin ↑DE.Degree, A (k (Fin.last LowerDim)) j * c_basis j (Fin.init k)) *
             ∏ i : Fin (LowerDim + 1), g (k i) (z i) := by
@@ -398,7 +389,7 @@ def SymmetricTensor {α : Type} {Dim Edge : ℕ} (Tensor : (Fin Dim → Fin Edge
     (∀ (Perm : Equiv.Perm (Fin Dim)) (Position : (Fin Dim → Fin Edge)),
      Tensor ((PermuteFunctionsByReorderingInputs Perm (Fin Edge)) Position) = Tensor Position)
 
-theorem SymmetricArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : f ∈ DE.SetOfSolutions)
+theorem SymmetricArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → ℂ} (hf : DE.IsSolution f)
   (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
   SymmetricTensor (ArgumentSumRuleTensor Dim hf g hg) := by
   let PermutePositions := λ (PermuteAxes : Equiv.Perm (Fin Dim)) ↦
@@ -431,9 +422,9 @@ theorem SymmetricArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ → �
 
 #print axioms SymmetricArgumentSumRuleTensor
 
-theorem ArgumentSumRuleTensor.Linear (Dim : ℕ) {DE : DiffEq} {f0 f1 : ℂ → ℂ} (hf0 : f0 ∈ DE.SetOfSolutions)
-  (hf1 : f1 ∈ DE.SetOfSolutions) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
-  ArgumentSumRuleTensor Dim (DiffEq.IsSolution.Add hf0 hf1 : (f0 + f1) ∈ DE.SetOfSolutions) g hg =
+theorem ArgumentSumRuleTensor.Linear (Dim : ℕ) {DE : DiffEq} {f0 f1 : ℂ → ℂ} (hf0 : DE.IsSolution f0)
+  (hf1 : DE.IsSolution f1) (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
+  ArgumentSumRuleTensor Dim (DiffEq.IsSolution.Add hf0 hf1) g hg =
   ArgumentSumRuleTensor Dim hf0 g hg + ArgumentSumRuleTensor Dim hf1 g hg := by
   symm
   apply (ExistsUniqueArgumentSumRuleTensor Dim (DiffEq.IsSolution.Add hf0 hf1) g hg _).mp

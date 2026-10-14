@@ -20,12 +20,9 @@ noncomputable def DiffEq.KeyDifferentialOperator (DE : DiffEq) (f : ℂ → ℂ)
 def DiffEq.IsSolution (DE : DiffEq) (f : ℂ → ℂ) : Prop :=
   Differentiable ℂ f ∧ DE.KeyDifferentialOperator f = 0
 
-def DiffEq.SetOfSolutions (DE : DiffEq) : Set (ℂ → ℂ) := {h : ℂ → ℂ | DE.IsSolution h}
-
 def DiffEq.IsBasis (DE : DiffEq) (g : (Fin ↑DE.Degree) → ℂ → ℂ) : Prop :=
-  (DE.SetOfSolutions =
-    {h : ℂ → ℂ | ∃ (b : (Fin ↑DE.Degree) → ℂ),
-      h = λ (z : ℂ) => ∑ (k : (Fin ↑DE.Degree)), b k * g k z} ∧
+  ((∀ h : ℂ → ℂ, DE.IsSolution h ↔ ∃ (b : (Fin ↑DE.Degree) → ℂ),
+      h = λ (z : ℂ) => ∑ (k : (Fin ↑DE.Degree)), b k * g k z) ∧
     (∀ (b₀ b₁ : (Fin ↑DE.Degree) → ℂ),
       (λ (z : ℂ) => ∑ (k : (Fin ↑DE.Degree)), b₀ k * g k z) =
       (λ (z : ℂ) => ∑ (k : (Fin ↑DE.Degree)), b₁ k * g k z) → b₀ = b₁))
@@ -103,10 +100,8 @@ theorem LinearCombinationOfSolutions {DE : DiffEq} {ι : Type*} (s : Finset ι)
       exact hf i (Finset.mem_cons_of_mem hi)
 
 -- A solution with input shifted by a constant z₁ is still a solution
-theorem ShiftedSolution {DE : DiffEq} {f : ℂ → ℂ} (z₁ : ℂ) (hf : f ∈ DE.SetOfSolutions) :
-  (λ (z₀ : ℂ) => f (z₀ + z₁)) ∈ DE.SetOfSolutions := by
-  unfold DiffEq.SetOfSolutions at ⊢ hf
-  simp only [Set.mem_ofPred_eq] at ⊢ hf
+theorem ShiftedSolution {DE : DiffEq} {f : ℂ → ℂ} (z₁ : ℂ) (hf : DE.IsSolution f) :
+  DE.IsSolution (λ (z₀ : ℂ) => f (z₀ + z₁)) := by
   unfold DiffEq.IsSolution at ⊢ hf
   rcases hf with ⟨h₁, h₂⟩
   constructor
@@ -122,11 +117,10 @@ theorem ShiftedSolution {DE : DiffEq} {f : ℂ → ℂ} (z₁ : ℂ) (hf : f ∈
     unfold DiffEq.KeyDifferentialOperator at h_sol_z
     exact h_sol_z
 
-theorem BasisInSetOfSolutions {DE : DiffEq} (g : (Fin ↑DE.Degree) → ℂ → ℂ) (hg : DE.IsBasis g) :
-    ∀ j, g j ∈ DE.SetOfSolutions := by
-  unfold DiffEq.IsBasis at hg
-  rw [hg.1]
+theorem BasisFunctionsAreSolutions {DE : DiffEq} (g : (Fin ↑DE.Degree) → ℂ → ℂ)
+    (hg : DE.IsBasis g) : ∀ j, DE.IsSolution (g j) := by
   intro j
+  apply (hg.1 (g j)).mpr
   use fun k => if k = j then 1 else 0
   simp only [ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
 
@@ -142,9 +136,8 @@ theorem InvertibleMatrixMulBasisIsBasis {DE : DiffEq} (g : (Fin ↑DE.Degree) �
   unfold DiffEq.IsBasis at hg ⊢
   rcases hg with ⟨h_span, h_indep⟩
   constructor
-  · rw [h_span]
-    ext h
-    simp only [Set.mem_ofPred_eq]
+  · intro h
+    rw [h_span h]
     constructor
     · rintro ⟨b, rfl⟩
       let b_vec : Matrix (Fin 1) (Fin n) ℂ := of (λ _ j => b j)
@@ -241,14 +234,11 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
     (hg₀ : DE.IsBasis g₀) (hg₁ : DE.IsBasis g₁) :
     ∃ (C : Matrix (Fin ↑DE.Degree) (Fin ↑DE.Degree) ℂ), (IsUnit C ∧ ∀ z : ℂ, C * Vec g₀ z = Vec g₁ z) := by
   let n := DE.Degree
-  have g1_in_sol : ∀ k, g₁ k ∈ DE.SetOfSolutions := BasisInSetOfSolutions g₁ hg₁
+  have g1_in_sol : ∀ k, DE.IsSolution (g₁ k) := BasisFunctionsAreSolutions g₁ hg₁
   have exists_C : ∃ C : Matrix (Fin n) (Fin n) ℂ, ∀ z, Vec g₁ z = C * Vec g₀ z := by
-     rw [hg₀.1] at g1_in_sol
      have h_basis_rep : ∀ k, ∃ (b : Fin DE.Degree → ℂ), g₁ k = fun z => ∑ j, b j * g₀ j z := by
        intro k
-       specialize g1_in_sol k
-       simp only [Set.mem_ofPred_eq] at g1_in_sol
-       exact g1_in_sol
+       exact (hg₀.1 (g₁ k)).mp (g1_in_sol k)
      choose b hb using h_basis_rep
      let C := of (fun i j => b i j)
      use C
@@ -258,14 +248,11 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      rw [hb i]
      rfl
   rcases exists_C with ⟨C, hC_eq⟩
-  have g0_in_sol : ∀ k, g₀ k ∈ DE.SetOfSolutions := BasisInSetOfSolutions g₀ hg₀
+  have g0_in_sol : ∀ k, DE.IsSolution (g₀ k) := BasisFunctionsAreSolutions g₀ hg₀
   have exists_D : ∃ D : Matrix (Fin n) (Fin n) ℂ, ∀ z, Vec g₀ z = D * Vec g₁ z := by
-     rw [hg₁.1] at g0_in_sol
      have h_basis_rep : ∀ k, ∃ (b : Fin DE.Degree → ℂ), g₀ k = fun z => ∑ j, b j * g₁ j z := by
        intro k
-       specialize g0_in_sol k
-       simp only [Set.mem_ofPred_eq] at g0_in_sol
-       exact g0_in_sol
+       exact (hg₁.1 (g₀ k)).mp (g0_in_sol k)
      choose b hb using h_basis_rep
      let D := of (fun i j => b i j)
      use D

@@ -280,8 +280,7 @@ theorem TensorProductBasisLinearIndependence (Dim : ℕ) {DE : DiffEq}
         (Fin.consEquiv (fun _ => Fin ↑DE.Degree)).symm
       simp only [h_prod, h_rearr, ← Equiv.sum_comp E.symm, Equiv.symm_symm, Fin.consEquiv_apply,
         Fin.cons_succ, Fin.cons_zero, Fintype.sum_prod_type, E, ← Finset.sum_mul] at hc_w
-      convert hc_w using 3
-      rfl
+      exact hc_w
     have h_coeff_zero : ∀ i : Fin ↑DE.Degree, ∀ w : Fin Dim₀ → ℂ, ∑ k', c' i k' * ∏ j', g (k' j') (w j') = 0 := by
       intro i w
       have h_func_eq : (fun z => ∑ j, (∑ k', c' j k' * ∏ j', g (k' j') (w j')) * g j z) =

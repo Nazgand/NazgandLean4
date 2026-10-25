@@ -186,7 +186,7 @@ theorem ExistsUniqueArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : 
     intros z₀ z₁
     ext x y
     rw [Fin.fin_one_eq_zero y, Fin.fin_one_eq_zero x, Matrix.mul_apply, Vec, Vec]
-    simp only [Fin.isValue, of_apply, mul_apply, transpose_apply]
+    simp only [Fin.isValue, of_apply, Matrix.mul_apply, transpose_apply]
     have h2 : f (z₀ + z₁) = ∑ (k : (Fin ↑DE.Degree)), ∑ (k_1 : (Fin ↑DE.Degree)),
       MatrixEntries hf g hg k k_1 * g k_1 z₀ * g k z₁ := by
       rw [add_comm]
@@ -203,7 +203,7 @@ theorem ExistsUniqueArgumentSumRuleMatrix {DE : DiffEq} {f : ℂ → ℂ} (hf : 
       intros z₀ z₁
       have hA' := congr_fun (congr_fun (hA z₀ z₁) 0) 0
       have hB' := congr_fun (congr_fun (hExists z₀ z₁) 0) 0
-      simp only [Fin.isValue, of_apply, Vec, mul_apply, transpose_apply, sum_mul] at hA' hB'
+      simp only [Fin.isValue, of_apply, Vec, Matrix.mul_apply, transpose_apply, sum_mul] at hA' hB'
       rw [sum_comm, ← hA', sum_comm, ← hB']
     have h_inner_eq : ∀ k z₁, ∑ l, A k l * g l z₁ = ∑ l, B k l * g l z₁ := by
       intros k z₁
@@ -333,7 +333,7 @@ theorem ExistsUniqueArgumentSumRuleTensor (Dim : ℕ) {DE : DiffEq} {f : ℂ →
         _ = ((Vec g (z (Fin.last LowerDim)))ᵀ * A * Vec g (∑ j, z (Fin.castSucc j))) 0 0 := by
               rw [add_comm, h_scalar]
         _ = ∑ p, ∑ q, g p (z (Fin.last LowerDim)) * A p q * g q (∑ j, z (Fin.castSucc j)) := by
-             simp only [Vec, Fin.isValue, mul_apply, transpose_apply, of_apply, sum_mul]
+             simp only [Vec, Fin.isValue, Matrix.mul_apply, transpose_apply, of_apply, sum_mul]
              exact sum_comm
         _ = ∑ p : Fin ↑DE.Degree, ∑ q : Fin ↑DE.Degree,
             g p (z (Fin.last LowerDim)) * A p q *

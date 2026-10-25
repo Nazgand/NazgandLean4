@@ -146,10 +146,10 @@ theorem InvertibleMatrixMulBasisIsBasis {DE : DiffEq} (g : (Fin ↑DE.Degree) �
       use b'
       ext z
       have h1 : (∑ k : Fin n, b k * g k z) = (b_vec * Vec g z) 0 0 := by
-        simp only [Vec, Fin.isValue, mul_apply, of_apply, b_vec]
+        simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply, b_vec]
       rw [h1]
       have h2 : (∑ k : Fin n, b' k * g' k z) = ((of (λ _ : Fin 1 => b') : Matrix (Fin 1) (Fin n) ℂ) * Vec g' z) 0 0 := by
-         simp only [Vec, Fin.isValue, mul_apply, of_apply]
+         simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply]
       rw [h2]
       simp only [hg'_eq]
       have h_b' : (of (λ _ : Fin 1 => b') : Matrix (Fin 1) (Fin n) ℂ) = b_vec * C_inv := by
@@ -169,10 +169,10 @@ theorem InvertibleMatrixMulBasisIsBasis {DE : DiffEq} (g : (Fin ↑DE.Degree) �
       use b_new
       ext z
       have h1 : (∑ k : Fin n, b k * g' k z) = (b_vec * Vec g' z) 0 0 := by
-        simp only [Vec, Fin.isValue, mul_apply, of_apply, b_vec]
+        simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply, b_vec]
       rw [h1]
       have h2 : (∑ k : Fin n, b_new k * g k z) = ((of (λ _ : Fin 1 => b_new) : Matrix (Fin 1) (Fin n) ℂ) * Vec g z) 0 0 := by
-         simp only [Vec, Fin.isValue, mul_apply, of_apply]
+         simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply]
       rw [h2]
       simp only [hg'_eq]
       have h_b_new : (of (λ _ : Fin 1 => b_new) : Matrix (Fin 1) (Fin n) ℂ) = b_vec * C := by
@@ -188,11 +188,11 @@ theorem InvertibleMatrixMulBasisIsBasis {DE : DiffEq} (g : (Fin ↑DE.Degree) �
     have h_eq_mat : ∀ z, (b₀_vec * Vec g' z) 0 0 = (b₁_vec * Vec g' z) 0 0 := by
       intro z
       have h0 : (b₀_vec * Vec g' z) 0 0 = ∑ k, b₀ k * g' k z := by
-        simp only [Vec, Fin.isValue, mul_apply, of_apply, b₀_vec]
+        simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply, b₀_vec]
         rfl
       rw [h0]
       have h1 : (b₁_vec * Vec g' z) 0 0 = ∑ k, b₁ k * g' k z := by
-        simp only [Vec, Fin.isValue, mul_apply, of_apply, b₁_vec]
+        simp only [Vec, Fin.isValue, Matrix.mul_apply, of_apply, b₁_vec]
         rfl
       rw [h1]
       exact congr_fun h_eq z
@@ -207,10 +207,10 @@ theorem InvertibleMatrixMulBasisIsBasis {DE : DiffEq} (g : (Fin ↑DE.Degree) �
        ext z
        specialize h_eq_mat z
        have h0 : (∑ k, b0_C k * g k z) = ((b₀_vec * C) * Vec g z) 0 0 := by
-         simp only [Fin.isValue, mul_apply, Vec, of_apply, b0_C]
+         simp only [Fin.isValue, Matrix.mul_apply, Vec, of_apply, b0_C]
        rw [h0]
        have h1 : (∑ k, b1_C k * g k z) = ((b₁_vec * C) * Vec g z) 0 0 := by
-         simp only [Fin.isValue, mul_apply, Vec, of_apply, b1_C]
+         simp only [Fin.isValue, Matrix.mul_apply, Vec, of_apply, b1_C]
        rw [h1]
        exact h_eq_mat
     have h_coeffs_eq := h_indep b0_C b1_C h_sums_eq
@@ -244,7 +244,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      use C
      intro z
      ext i j
-     simp only [Vec, of_apply, mul_apply]
+     simp only [Vec, of_apply, Matrix.mul_apply]
      rw [hb i]
      rfl
   rcases exists_C with ⟨C, hC_eq⟩
@@ -258,7 +258,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      use D
      intro z
      ext i j
-     simp only [Vec, of_apply, mul_apply]
+     simp only [Vec, of_apply, Matrix.mul_apply]
      rw [hb i]
      rfl
   rcases exists_D with ⟨D, hD_eq⟩
@@ -269,7 +269,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
     have h_lin_comb : (fun z => ∑ k, row_vec k * g₁ k z) = 0 := by
       ext z
       have h0 : (((C * D - 1) * Vec g₁ z) : Matrix (Fin n) (Fin 1) ℂ) i 0 = ∑ k, (C * D - 1) i k * g₁ k z := by
-         simp only [Vec, Fin.isValue, mul_apply, Matrix.sub_apply, of_apply]
+         simp only [Vec, Fin.isValue, Matrix.mul_apply, Matrix.sub_apply, of_apply]
       rw [← h0]
       simp only [Matrix.sub_mul, Matrix.one_mul]
       rw [Matrix.mul_assoc, ← hD_eq z, ← hC_eq z]
@@ -285,7 +285,7 @@ theorem ExistInvertibleMatrixMulBasis0ToGetBasis1 {DE : DiffEq} (g₀ g₁ : (Fi
      have h_lin_comb : (fun z => ∑ k, row_vec k * g₀ k z) = 0 := by
        ext z
        have h0 : (((D * C - 1) * Vec g₀ z) : Matrix (Fin n) (Fin 1) ℂ) i 0 = ∑ k, (D * C - 1) i k * g₀ k z := by
-          simp only [Vec, Fin.isValue, mul_apply, Matrix.sub_apply, of_apply]
+          simp only [Vec, Fin.isValue, Matrix.mul_apply, Matrix.sub_apply, of_apply]
        rw [← h0]
        simp only [Matrix.sub_mul, Matrix.one_mul]
        rw [Matrix.mul_assoc, ← hC_eq z, ← hD_eq z]

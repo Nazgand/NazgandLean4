@@ -266,3 +266,80 @@ theorem PosNatExistsUniqueNonPowerPowerTower (k : ℕ) (h0 : k ∈ PosNat) :
         congr
         apply htl_uniq t'
         exact ⟨hl'.2, rfl⟩
+
+theorem RiemannZetaNonpowerSum {s : ℂ} (hs : 1 < s.re) :
+  ∑' n : NonPowerNat, (1 / ((n : ℂ) ^ s - 1)) = riemannZeta s - 1 := by
+  classical
+  have hbase (n : NonPowerNat) : 1 < (n : ℕ) := by
+    by_contra! hn
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hn with h | h
+    · exact n.property ⟨0, 2, by simp only [h, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow], by decide⟩
+    · exact n.property ⟨1, 2, by simp only [h, one_pow], by decide⟩
+  have hcpow (a b : ℕ) : ((a ^ b : ℕ) : ℂ) ^ s = ((a : ℂ) ^ s) ^ b := by
+    rw [Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul, Complex.cpow_nat_mul]
+  -- Group integers greater than one by their unique nonpower base and positive exponent.
+  let power : NonPowerNat × ℕ → OverUnityNat := fun p =>
+    ⟨(p.1 : ℕ) ^ (p.2 + 1), Nat.one_lt_pow (by omega) (hbase p.1)⟩
+  have hpower : Function.Bijective power := by
+    constructor
+    · intro x y hxy
+      have hp := NonPowerNatToThePowerOfPosNatUniqueRepresentation
+        x.1 (x.2 + 1) y.1 (y.2 + 1) x.1.property (by simp only [PosNat, gt_iff_lt,
+          Set.mem_ofPred_eq, lt_add_iff_pos_left, Order.lt_add_one_iff, zero_le]) y.1.property
+        (congrArg Subtype.val hxy)
+      apply Prod.ext
+      · exact Subtype.ext hp.1
+      · omega
+    · intro k
+      have hk := (Set.ext_iff.mp OverUnityNatEqNonPowerNatToThePowerOfPosNat
+        (k : ℕ)).mp k.property
+      obtain ⟨a, b, ha, hb, hk⟩ := hk
+      refine ⟨(⟨a, ha⟩, b - 1), ?_⟩
+      apply Subtype.ext
+      change a ^ (b - 1 + 1) = k
+      rw [Nat.sub_add_cancel (show 1 ≤ b from hb), ← hk]
+  let e := Equiv.ofBijective power hpower
+  have hsum : Summable (fun n : ℕ => 1 / (n : ℂ) ^ s) :=
+    Complex.summable_one_div_nat_cpow.mpr hs
+  have hdouble : Summable (fun p : NonPowerNat × ℕ =>
+      1 / ((p.1 : ℂ) ^ s) ^ (p.2 + 1)) := by
+    have h := (hsum.subtype (· ∈ OverUnityNat)).comp_injective e.injective
+    simpa only [Function.comp_def, e, Equiv.ofBijective_apply, power, hcpow] using h
+  have hgeom (n : NonPowerNat) :
+      ∑' k : ℕ, 1 / ((n : ℂ) ^ s) ^ (k + 1) = 1 / ((n : ℂ) ^ s - 1) := by
+    have hn : 1 < ‖(n : ℂ) ^ s‖ := by
+      rw [Complex.norm_natCast_cpow_of_pos (lt_trans Nat.zero_lt_one (hbase n))]
+      exact Real.one_lt_rpow (by exact_mod_cast hbase n) (lt_trans zero_lt_one hs)
+    have hn0 : (n : ℂ) ^ s ≠ 0 := norm_pos_iff.mp (lt_trans zero_lt_one hn)
+    have hn1 : (n : ℂ) ^ s ≠ 1 := by
+      intro h
+      simp only [h, norm_one, lt_self_iff_false] at hn
+    have hnorm : ‖((n : ℂ) ^ s)⁻¹‖ < 1 := by
+      rw [norm_inv]
+      exact inv_lt_one_of_one_lt₀ hn
+    calc
+      (∑' k : ℕ, 1 / ((n : ℂ) ^ s) ^ (k + 1)) =
+          ((n : ℂ) ^ s)⁻¹ * (1 - ((n : ℂ) ^ s)⁻¹)⁻¹ := by
+        simpa only [one_div, pow_succ', mul_inv, inv_pow] using
+          ((hasSum_geometric_of_norm_lt_one hnorm).mul_left ((n : ℂ) ^ s)⁻¹).tsum_eq
+      _ = 1 / ((n : ℂ) ^ s - 1) := by
+        field_simp
+  have hreindex : (∑' p : NonPowerNat × ℕ, 1 / ((p.1 : ℂ) ^ s) ^ (p.2 + 1)) =
+      ∑' k : OverUnityNat, 1 / (k : ℂ) ^ s := by
+    simpa only [e, Equiv.ofBijective_apply, power, hcpow] using
+      e.tsum_eq (fun k : OverUnityNat => 1 / (k : ℂ) ^ s)
+  have htail : (∑' k : OverUnityNat, 1 / (k : ℂ) ^ s) = riemannZeta s - 1 := by
+    have hpred : (fun k : ℕ => k ∉ Finset.range 2) = (· ∈ OverUnityNat) := by
+      funext k
+      apply propext
+      simp only [Finset.mem_range, OverUnityNat, Set.mem_ofPred_eq, not_lt]
+      omega
+    have ht := hsum.sum_add_tsum_subtype_compl (Finset.range 2)
+    rw [hpred, ← zeta_eq_tsum_one_div_nat_cpow hs] at ht
+    apply eq_sub_iff_add_eq.mpr
+    simpa only [one_div, add_comm, Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton,
+      CharP.cast_eq_zero, Complex.zero_cpow (Complex.ne_zero_of_one_lt_re hs), inv_zero,
+      Nat.cast_one, Complex.one_cpow, inv_one, zero_add] using ht
+  rw [← htail, ← hreindex, hdouble.tsum_prod]
+  exact tsum_congr fun n => (hgeom n).symm

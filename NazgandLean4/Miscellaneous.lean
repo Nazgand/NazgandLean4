@@ -71,7 +71,7 @@ theorem MiscDiffEq (f : ℂ → ℂ) (h0 : Differentiable ℂ f)
       have hk : (k : ℂ) ≠ 0 := by
         norm_cast
         exact Nat.pos_iff_ne_zero.mp h1
-      rw [mul_pow, ← Complex.exp_nat_mul]
+      rw [mul_pow, ← Complex.exp_natCast_mul]
       field_simp [hk]
       ring_nf
       have h_pow : k - 1 + 1 = k := Nat.sub_add_cancel (Nat.succ_le_of_lt h1)

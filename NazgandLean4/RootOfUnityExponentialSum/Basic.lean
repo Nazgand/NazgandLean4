@@ -344,7 +344,7 @@ theorem RouGeometricSumEqIte (n : ℕ+) (k : ℤ): ∑ x ∈ range ↑n,
   have h₀ : ∀ (x : ℕ), (2 * ↑π * (↑k * ↑x / ↑↑n * I)) = ↑x * (2 * ↑π * (↑k / ↑↑n * I)) := by
     intros x
     ring_nf
-  simp_rw [h₀, Complex.exp_nat_mul]
+  simp_rw [h₀, Complex.exp_natCast_mul]
   clear h₀
   have hem := Classical.em (↑↑n ∣ k)
   have h₂ : (n : ℂ) ≠ 0 := by exact Ne.symm (NeZero.ne' (n : ℂ))
@@ -385,7 +385,7 @@ theorem RouGeometricSumEqIte (n : ℕ+) (k : ℤ): ∑ x ∈ range ↑n,
     suffices h₁ : cexp (2 * ↑π * (↑k / ↑↑n * I)) ^ (n : ℕ) = 1
     · rw [h₁]
       simp only [sub_self, zero_div]
-    · rw [(Complex.exp_nat_mul _ n).symm]
+    · rw [← Complex.exp_natCast_mul (n : ℕ)]
       refine Complex.exp_eq_one_iff.mpr ?h₁.a
       use k
       field_simp
@@ -409,7 +409,7 @@ theorem RuesDiffEqualsExpSum (n : ℕ+) (m : ℤ) (z : ℂ) : RuesDiff n m z = (
   clear h₁
   simp_rw [h₂]
   clear h₂
-  simp_rw [mul_pow, ← Complex.exp_nat_mul]
+  simp_rw [mul_pow, ← Complex.exp_natCast_mul]
   have h₃ : ∀ (b x : ℕ), z ^ b * cexp (↑b * (2 * ↑π * (↑x / ↑↑n) * I)) /
     ↑(Nat.factorial b) * cexp (↑m * 2 * ↑π * (↑x / ↑↑n) * I) =
     (z ^ b / ↑(Nat.factorial b)) * (cexp (↑b * (2 * ↑π * (↑x / ↑↑n) * I)) *
@@ -585,7 +585,7 @@ theorem ExpSumOfRuesDiff (k : ℕ+) (z : ℂ) : cexp z = ∑ k₀ ∈ range k, R
   assumption
 
 theorem RouForm (n : ℕ+) (x : ℕ) : cexp (2 * ↑π * (↑x / ↑↑n) * I) ^ (n : ℕ) = 1 := by
-  rw [(Complex.exp_nat_mul _ n).symm, Complex.exp_eq_one_iff]
+  rw [← Complex.exp_natCast_mul (n : ℕ), Complex.exp_eq_one_iff]
   use x
   field_simp
   exact rfl
@@ -641,7 +641,7 @@ theorem RuesDiffArgumentSumRule (n : ℕ+) (m : ℤ) (z₀ z₁ : ℂ) : RuesDif
   rw [RuesDiffEqualsExpSum]
   simp_rw [RightDistribClass.right_distrib, Complex.exp_add, ExpSumOfRuesDiff n (z₀ * _),
     ExpSumOfRuesDiff n (z₁ * _), RuesDiffRotationallySymmetric n _ _ _ (RouForm n _),
-    Finset.sum_mul, Finset.mul_sum, Finset.sum_mul, ← Complex.exp_int_mul]
+    Finset.sum_mul, Finset.mul_sum, Finset.sum_mul, ← Complex.exp_intCast_mul]
   rw [Sum3Cycle]
   have h₀ : ∀ (a b c : ℕ), cexp (↑(-(b : ℤ)) * (2 * ↑π * (↑a / ↑↑n) * I)) * RuesDiff n (↑b) z₀ *
       (cexp (↑(-(c : ℤ)) * (2 * ↑π * (↑a / ↑↑n) * I)) * RuesDiff n (↑c) z₁) * cexp (↑m * 2 * ↑π * (↑a / ↑↑n) * I) =

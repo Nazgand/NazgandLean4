@@ -131,7 +131,7 @@ theorem SetSpiroRelated {f₀} (k₀ k₁ : ℕ+) (m : ℤ) (h₀ : f₀ ∈ Set
   intros t
   field_simp
   rw [(show (t * ↑↑k₁ + 2 * ↑π) / ↑↑k₀ = t * ↑↑k₁ / ↑↑k₀ + 2 * ↑π / ↑↑k₀ by ring), h₀,
-    mul_pow, ← Complex.exp_nat_mul]
+    mul_pow, ← Complex.exp_natCast_mul]
   congr 1
   congr 1
   ring_nf

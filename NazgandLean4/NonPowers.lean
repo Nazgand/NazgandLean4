@@ -196,7 +196,7 @@ theorem PosNatExistsUniqueNonPowerPowerTower (k : ℕ) (h0 : k ∈ PosNat) :
         specialize h9 0 2 (by simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow])
         linarith
       apply Nat.pow_pos h_gt_0
-  induction k using Nat.strong_induction_on with | h k ih =>
+  induction k using Nat.strong_induction_on with | ind k ih =>
   by_cases h1 : k = 1
   · subst h1
     use []

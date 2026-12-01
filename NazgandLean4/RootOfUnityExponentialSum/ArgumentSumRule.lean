@@ -80,7 +80,7 @@ theorem RuesDiffStandardBasisArgumentSumRuleTensorSimp (n : ℕ+) (Dim : ℕ) (k
     Int.emod_eq_of_lt (by positivity) (by exact_mod_cast k.isLt)
   have hd : (n : ℤ) ∣ ((∑ j : Fin Dim, (position j).val : ℕ) : ℤ) + -k.val ↔
       (∑ j : Fin Dim, (position j).val) % (n : ℕ) = k.val := by
-    rw [← sub_eq_add_neg, ← Int.modEq_iff_dvd, Int.ModEq, hk, ← Int.natCast_mod]
+    rw [← sub_eq_add_neg, ← Int.modEq_iff_dvd, Int.ModEq, hk, ← Int.natCast_emod]
     norm_cast
     exact eq_comm
   simp only [hd]

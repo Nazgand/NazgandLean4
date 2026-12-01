@@ -29,3 +29,11 @@ To use this project, follow the instructions at https://leanprover-community.git
 `lake exe mk_all`
 `lake build`
 `elan run leanprover/lean4:v4.36.0 lake build`
+
+# Mirrors
+
+https://github.com/Nazgand/NazgandLean4
+
+https://gitlab.com/Nazgand/NazgandLean4
+
+https://codeberg.org/Nazgand/NazgandLean4
